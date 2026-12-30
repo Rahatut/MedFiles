@@ -1,14 +1,12 @@
-bin/
-obj/
-build/
-*.o
-*.exe
-*.depend
-*.layout
-*.tmp
+/target
+/dist
 
-# runtime data (contains patient information)
+# Local data. These hold password hashes and patient information.
+*_credentials.txt
 *.csv
 bill.txt
 cabin_bill.txt
-Patients/
+patient_ids.txt
+.lock
+*.tmp
+/Patients/

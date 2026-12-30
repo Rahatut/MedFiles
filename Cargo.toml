@@ -1,0 +1,43 @@
+[package]
+name = "medfiles"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Terminal application for small healthcare centres: patients, appointments, ambulances, billing and prescriptions"
+authors = ["MedFiles contributors"]
+repository = "https://github.com/Loona6/MedFiles"
+readme = "README.md"
+publish = false
+
+[dependencies]
+argon2 = "0.6.0"
+chrono = "0.4.46"
+csv = "1.4.0"
+directories = "6.0.0"
+open = "5.4.5"
+pdf-writer = "0.16.0"
+ratatui = "0.30.2"
+sha2 = "0.11.3"
+
+# Password hashing is very slow without optimisation, which drags out tests.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[package.metadata.deb]
+maintainer = "MedFiles contributors <noreply@github.com>"
+copyright = "MedFiles contributors"
+extended-description = "A terminal application for managing patients, appointments, ambulances, billing and PDF prescriptions. Data is kept in plain CSV and text files."
+section = "misc"
+priority = "optional"
+depends = "$auto"
+assets = [
+    ["target/release/medfiles", "usr/bin/", "755"],
+    ["packaging/linux/medfiles.desktop", "usr/share/applications/", "644"],
+    ["packaging/linux/medfiles.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["README.md", "usr/share/doc/medfiles/", "644"],
+]

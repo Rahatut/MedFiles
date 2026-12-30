@@ -1,117 +1,117 @@
 # 🩺 MedFiles
 
-**MedFiles** is a C-based console application designed to manage patient and appointment records for small healthcare centres or clinics.  It provides efficient CRUD (Create, Read, Update, Delete) operations for both patients and appointments, ensuring organized and accessible medical data.
+A terminal application for small healthcare centres: patients, appointments,
+ambulances, lab and cabin billing, and PDF prescriptions. Written in Rust with
+[ratatui](https://ratatui.rs). Data stays in plain CSV and text files.
 
----
+![Dashboard](docs/dashboard.png)
 
-## 📘 Table of Contents
-- [Overview](#overview)
-- [Features](#features)
-- [How to Run](#how-to-run)
-- [Future Improvements](#future-improvements)
-- [Contributors](#contributors)
-- [License](#license)
+![Appointments](docs/appointments.png)
 
----
+## Install
 
-## 🩹 Overview
+Download from the [Releases page](https://github.com/Loona6/MedFiles/releases).
 
- MedFiles is a C-based console system for hospital management, providing secure staff login with **SHA256 encryption.** Key features include managing patient records in CSV, booking appointments, generating patient-specific **PDF prescriptions**, and handling billing. Built with sha256.h for security and pdfgen.h for PDF creation, functionalities are role-specific for admins, medical, and support staff.
+| System | File | Then |
+|---|---|---|
+| Windows | `MedFiles-<version>-windows-x64-setup.exe` | Run it, then open **MedFiles** from the Start menu. A portable `.zip` is also provided. |
+| Debian, Ubuntu | `medfiles_<version>_amd64.deb` | `sudo apt install ./medfiles_<version>_amd64.deb` |
+| Other Linux | `medfiles-<version>-linux-x64.tar.gz` | Extract and run `./medfiles` |
+| macOS | `medfiles-<version>-macos-arm64.tar.gz` (Intel: `macos-x64`) | Extract, then `xattr -d com.apple.quarantine medfiles` and `./medfiles` |
 
----
+The installers are not code-signed, so Windows SmartScreen and macOS Gatekeeper
+will warn on first run.
 
-## ⚙️ Features 
+The first run asks you to create the administrator account. The administrator
+then creates doctor and support staff accounts.
 
-### 👩‍💼 Admin Mode
+## What each role can do
 
-1. Add doctor and support staff accounts, and view both lists.
-2. Add, delete and view hospital ambulance services.
+| Role | Pages |
+|---|---|
+| Admin | Doctors and support staff (add, rename, reset password, remove), ambulances (add, edit, delete) |
+| Medical staff | Own patients (add, edit, search, sort, delete), prescriptions, own appointments |
+| Support staff | Book, cancel and clear appointments, book and release ambulances, lab and cabin bills, billing history |
 
-### 🩺 Medical Staff Mode
+## Using it
 
-1. Maintain a personal patient list: each doctor sees only their own patients, sorted by name or date.
-2. Search patients by contact number.
-3. Write clinical notes and **generate a prescription PDF** in `Patients/<patient ID>/`.
-4. View scheduled appointments.
+| Keys | Action |
+|---|---|
+| `1`–`9`, `↑` `↓` | Choose a page |
+| `Enter`, `Esc` | Open a page or row, go back |
+| `Tab`, `←` `→` | Move through a form, change a choice |
+| `/` | Search a list |
+| Letter on a button | Run that action |
+| `Ctrl+T` | Dark or light theme |
+| `Ctrl+L`, `q` | Sign out, quit |
 
-### 🧑‍🔧 Support Staff Mode
+The mouse works too: click pages, buttons, rows and fields, and scroll lists.
+The window needs to be at least 80×22.
 
-1. View, book and unbook ambulances.
-2. Book lab tests and calculate lab and cabin bills.
-3. Book, view and clear (today's) appointments for a doctor.
-4. View billing history.
+## Your data
 
----
+`medfiles --where` prints the data folder. By default it is:
 
-## 🗂️ Project Layout
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\MedFiles\data` |
+| Linux | `~/.local/share/medfiles` |
+| macOS | `~/Library/Application Support/MedFiles` |
 
-```
-src/            application code
-  main.c        login screen
-  menus.c       menu for each role
-  auth.c        login, passwords, accounts
-  staff.c       doctor and support staff records
-  patients.c    patient lists
-  appointments.c
-  ambulance.c
-  billing.c     lab tests, cabins, billing history
-  notes.c       prescription PDFs
-  storage.c     shared CSV and text file helpers
-  ui.c          all console input and output helpers
-third_party/    pdfgen (public domain) and SHA-256
-```
+Use `--data-dir <folder>` or the `MEDFILES_DATA` variable to keep it somewhere
+else. Uninstalling does not delete it. Back up by copying the folder.
 
-Data files are read from and written to the working directory, so run the program from the project root.
-
-Passwords are stored as SHA-256 hashes (unsalted), which is suitable for coursework only.
-
----
-
-## 🚀 How to Run
-
-### Code::Blocks (Windows)
-
-1. Clone the repository: `git clone https://github.com/Loona6/MedFiles.git`
-2. Open **`MedFiles.cbp`**.
-3. Press **F9** (Build and Run).
-
-### Terminal
-
-With GCC and Make:
+### Moving from the C version
 
 ```
-make
-./medfiles
+medfiles --import path/to/old/MedFiles
 ```
 
-On Windows without Make:
+This copies the credential files, CSV files, bills and `Patients/` folder
+without overwriting anything. Old passwords keep working and are upgraded to
+salted Argon2 hashes at first sign-in, after which the C program can no longer
+read them. If there was no admin account, the first run creates one.
+
+## Security
+
+Passwords are hashed with Argon2id and repeated wrong attempts are delayed.
+Patient records are **not** encrypted: anyone who can open the data folder can
+read them. This is an academic project, not certified for real medical records.
+
+## Build from source
+
+Needs Rust 1.89 or newer.
 
 ```
-gcc -Ithird_party src/*.c third_party/*.c -o medfiles.exe
+cargo run --release
+cargo test
 ```
 
----
+```
+src/
+  model/      record types and validation rules
+  storage/    CSV and text files: locking and atomic writes
+  services/   business rules
+  pdf.rs      prescription PDFs
+  ui/         terminal interface (pages/ has one file per screen)
+tests/        drives the real interface key by key
+packaging/    installer files
+```
 
-## 🔮 Future Improvements
+## Publish a release
 
-- GUI version using C++ or Qt
-- Integration with a database (MySQL / SQLite)
-- Exporting patient data as PDF or CSV
--  Advanced security features and integration
+1. Set `version` in `Cargo.toml`, run `cargo build`, and commit both `Cargo.toml` and `Cargo.lock`.
+2. `git tag v1.0.0 && git push origin main v1.0.0`
 
----
+GitHub Actions tests and builds every package and attaches them to a release.
+To try the build without publishing, run the **Release** workflow by hand.
 
-## 👩‍💻 Contributors
+## Contributors
 
 - [@Loona6](https://github.com/Loona6)
 - [@sasasaee](https://github.com/sasasaee)
 - [@Rahatut](https://github.com/Rahatut)
 
----
+## License
 
-## 🪪 License
-
-This project is for **academic purposes only** and is not intended for commercial use.  
-All source code and materials are shared under the terms of this repository.
-
-
+For academic purposes only; not intended for commercial use.

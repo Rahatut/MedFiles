@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MedFiles
+Comment=Patient, appointment and billing records
+Exec=medfiles
+Icon=medfiles
+Terminal=true
+Categories=Office;
+Keywords=hospital;clinic;patient;appointment;
